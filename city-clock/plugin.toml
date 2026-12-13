@@ -1,0 +1,134 @@
+id = "jkoelker/city-clock"
+name = "City Clock"
+version = "1.0.0"
+plugin_api = 43
+author = "jkoelker"
+icon = "world"
+description = "Local clocks, weather and calendar times across saved cities."
+tags = ["bar", "clock", "panel", "service", "time"]
+
+[[service]]
+id = "service"
+entry = "service.luau"
+
+[[widget]]
+id = "bar"
+entry = "bar.luau"
+
+  [widget.actions]
+  right = "panel-toggle control-center calendar"
+
+  [[widget.setting]]
+  key = "compact"
+  type = "bool"
+  label_key = "compact"
+  default = false
+
+  [[widget.setting]]
+  key = "show_icon"
+  type = "bool"
+  label_key = "showIcon"
+  default = true
+  visible_when = { key = "compact", values = ["false"] }
+
+  [[widget.setting]]
+  key = "show_name"
+  type = "bool"
+  label_key = "showName"
+  default = true
+  visible_when = { key = "compact", values = ["false"] }
+
+  [[widget.setting]]
+  key = "show_time"
+  type = "bool"
+  label_key = "showTime"
+  default = true
+  visible_when = { key = "compact", values = ["false"] }
+
+  [[widget.setting]]
+  key = "show_temperature"
+  type = "bool"
+  label_key = "showTemperature"
+  default = true
+  visible_when = { key = "compact", values = ["false"] }
+
+  [[widget.setting]]
+  key = "show_timeline"
+  type = "bool"
+  label_key = "showTimeline"
+  default = true
+
+  [[widget.setting]]
+  key = "show_dates"
+  type = "bool"
+  label_key = "showDates"
+  default = true
+
+  [[widget.setting]]
+  key = "show_offsets"
+  type = "bool"
+  label_key = "showOffsets"
+  default = true
+
+  [[widget.setting]]
+  key = "show_meetings"
+  type = "bool"
+  label_key = "showMeetings"
+  default = true
+
+  [[widget.setting]]
+  key = "work_start"
+  type = "int"
+  label_key = "workStart"
+  description_key = "workHint"
+  min = 0
+  max = 23
+  default = 9
+
+  [[widget.setting]]
+  key = "work_end"
+  type = "int"
+  label_key = "workEnd"
+  min = 0
+  max = 23
+  default = 17
+
+  [[widget.setting]]
+  key = "show_weather"
+  type = "bool"
+  label_key = "showWeather"
+  default = true
+
+  [[widget.setting]]
+  key = "show_ranges"
+  type = "bool"
+  label_key = "showRanges"
+  default = true
+  visible_when = { key = "show_weather", values = ["true"] }
+
+  [[widget.setting]]
+  key = "colored_ranges"
+  type = "bool"
+  label_key = "coloredRanges"
+  default = true
+  visible_when = { key = "show_ranges", values = ["true"] }
+
+[[panel]]
+id = "panel"
+entry = "full.luau"
+width = 800
+height = "content"
+max_height = 680
+placement = "attached"
+position = "auto"
+open_near_click = true
+
+[[panel]]
+id = "clocks"
+entry = "clocks.luau"
+width = 440
+height = "content"
+max_height = 680
+placement = "attached"
+position = "auto"
+open_near_click = true

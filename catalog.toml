@@ -1,0 +1,9 @@
+[[plugin]]
+id = "jkoelker/city-clock"
+name = "City Clock"
+version = "1.0.0"
+plugin_api = 43
+author = "jkoelker"
+icon = "world"
+description = "Local clocks, weather and calendar times across saved cities."
+tags = ["bar", "clock", "panel", "service", "time"]
