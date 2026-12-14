@@ -46,13 +46,14 @@ Changing the language doesn’t rename saved clocks.
 <img src="screenshots/clock-only.png" width="440" alt="Clock only search for Melbourne showing the local time in Australia/Melbourne">
 
 The pinned clock appears on the bar and stays at the top of the panel.
-Hover over another clock to reveal its grip. Drag the grip to reorder
-the list, or click it for up and down arrows.
+Click the pencil to enter edit mode. Drag another clock’s grip to reorder
+the list, or click the grip for up and down arrows. Click the checkmark
+when you’re done.
 
-Click the pencil to edit the list. Use the pin to change the bar clock,
-the trash can to remove an entry, or the cloud with a plus to add weather
-to a clock. **Undo** restores the last clock you removed, including its
-position and pin, until you change the list again.
+In edit mode, use the pin to change the bar clock, the trash can to remove
+an entry, or the cloud with a plus to add weather to a clock. **Undo**
+restores the last clock you removed, including its position and pin,
+until you change the list again.
 
 ## Compare hours
 

@@ -32,6 +32,7 @@ local function send(action, id, slot)
 end
 
 local function insertionSlot(index)
+    if not editing then return ui.spacer({ height = 4, flexGrow = 0 }) end
     return ui.dropZone({
         key = "slot" .. index, accepts = { "city" }, value = tostring(index),
         height = 4, hitSlop = 32, expandOnDrag = true,
@@ -94,26 +95,24 @@ local function rowControls(city, index, report, imperial)
     end
     if not city.lat or options.weather == false then return {} end
     local current = report and report.current
-    local glyph, description = display.condition(current and current.weather_code, current and current.is_day)
+    local glyph = display.condition(current and current.weather_code, current and current.is_day)
     local children = {
         ui.glyph({ name = glyph, size = 18, color = "secondary" }),
         ui.row({ width = 42, align = "center", justify = "end" }, {
             ui.label({ text = display.temperature(current and current.temperature_2m, imperial), fontSize = 14 }),
         }),
     }
-    local hint = tr(description)
     local toggle
     if report and report.daily then
         table.insert(children, ui.glyph({ name = expanded == city.id and "chevron-up" or "chevron-down",
             size = 16, color = "on_surface_variant" }))
-        hint = hint .. " · " .. tr("forecast")
         toggle = function()
             expanded = expanded ~= city.id and city.id or nil
             render()
         end
     end
     return { ui.row({ key = "met:" .. city.id, width = 94, height = 40, paddingH = 5,
-        align = "center", gap = 4, tooltip = hint, onClick = toggle, onHover = rowHover }, children) }
+        align = "center", gap = 4, onClick = toggle, onHover = rowHover }, children) }
 end
 
 local function cityCard(city, index, instant, imperial, pinnedDate, meetingIndex)
@@ -125,7 +124,7 @@ local function cityCard(city, index, instant, imperial, pinnedDate, meetingIndex
         grip = ui.column({ width = GRIP_WIDTH, align = "center" }, {
             ui.glyph({ name = "pin", size = 16, color = "primary" }),
         })
-    elseif #snapshot.cities > 2 then
+    elseif editing and #snapshot.cities > 2 then
         grip = ui.dragSource({
             key = "grip" .. city.id, dragType = "city", payload = tostring(city.id),
             previewAncestor = 2, liftFromLayout = true,
@@ -136,8 +135,7 @@ local function cityCard(city, index, instant, imperial, pinnedDate, meetingIndex
             end,
         }, { ui.column({ key = "dot:" .. city.id, width = GRIP_WIDTH, height = 40,
             align = "center", justify = "center", onHover = rowHover }, {
-            ui.glyph({ name = "grip-vertical", size = 16, color = "on_surface_variant",
-                opacity = (active or editing or moving == city.id) and 1 or 0 }),
+            ui.glyph({ name = "grip-vertical", size = 16, color = "on_surface_variant" }),
         }) })
     else
         grip = ui.spacer({ width = GRIP_WIDTH, flexGrow = 0 })
@@ -146,18 +144,14 @@ local function cityCard(city, index, instant, imperial, pinnedDate, meetingIndex
         maxWidth = NAME_WIDTH - 4 }) }
     local time = { ui.label({ text = clock, fontSize = showTimeline and (#clock > 5 and 14 or 16) or 18,
         fontWeight = "bold", color = "primary" }) }
-    local hint = city.name .. " · " .. city.zone
     if options.dates ~= false then
         local date = display.date(city.zone, instant)
-        local other = date ~= pinnedDate
-        table.insert(name, caption(date, other and "secondary" or nil))
-        if other then hint = hint .. "\n" .. tr("otherDay") end
+        table.insert(name, caption(date, date ~= pinnedDate and "secondary" or nil))
     end
     if options.offsets ~= false then table.insert(time, caption(timeline.offset(city.zone, instant))) end
     local line = {
         grip,
-        ui.column({ key = "loc:" .. city.id, gap = 2, width = NAME_WIDTH,
-            tooltip = hint, onHover = rowHover }, name),
+        ui.column({ gap = 2, width = NAME_WIDTH }, name),
         ui.column({ gap = 2, width = showTimeline and CLOCK_WIDTH or COMPACT_CLOCK_WIDTH }, time),
     }
     if showTimeline then
@@ -168,15 +162,14 @@ local function cityCard(city, index, instant, imperial, pinnedDate, meetingIndex
         rowControls(city, index, report, imperial)))
     -- Forecast cells have independent tooltip targets. Only the clock row
     -- owns the hover highlight, so crossing those cells never repaints the card.
-    local body = { ui.row({ key = "row:" .. city.id, align = "center", onHover = rowHover,
-        radius = 6, fill = active and "surface_container_high" or nil }, line) }
+    local body = { ui.row({ key = "row:" .. city.id, align = "center", onHover = rowHover }, line) }
     if expanded == city.id and options.weather ~= false and report and report.daily then
         local preview = timeline.comparing() and instant or nil
         table.insert(body, forecast(report, city.zone, preview, imperial, showTimeline,
             options.ranges ~= false, options.colored ~= false))
     end
     return ui.column({ key = "city" .. city.id, gap = 6, paddingH = 5, paddingV = 6,
-        radius = 9, fill = "surface_container" }, body)
+        radius = 9, fill = active and "surface_container_high" or "surface_container" }, body)
 end
 
 function view.hover(state, key)
